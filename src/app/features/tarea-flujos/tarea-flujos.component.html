@@ -1,0 +1,88 @@
+<div class="tarea-flujos-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Tareas de Flujo</h2>
+      <p class="subtitle">Gestiona las tareas asignadas a los usuarios dentro de los flujos de trabajo</p>
+    </div>
+    <app-button variant="primary" icon="check" (clicked)="openCreateModal()">Nueva Tarea</app-button>
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="tareas"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <app-card class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingTarea ? 'Editar Tarea' : 'Asignar Nueva Tarea' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <app-icon name="alert-circle" [size]="18"></app-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="tareaForm" (ngSubmit)="onSubmit()" class="form-body">
+        
+        <div class="form-row-full" *ngIf="!editingTarea">
+          <app-form-field label="Documento en Flujo" [required]="true" [error]="tareaForm.get('documentoFlujoId')?.touched && tareaForm.get('documentoFlujoId')?.hasError('required') ? 'Seleccione un documento en flujo' : undefined">
+            <select class="form-select" formControlName="documentoFlujoId">
+              <option value="" disabled selected>Seleccione un documento en flujo</option>
+              <option *ngFor="let df of docFlujos" [value]="df.idDocumentoFlujo">Doc ID: {{ df.documentoId }} - Flujo: {{ df.flujoNombre }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row">
+          <app-form-field label="Paso de Flujo" [required]="true" [error]="tareaForm.get('flujoPasoId')?.touched && tareaForm.get('flujoPasoId')?.hasError('required') ? 'Seleccione el paso' : undefined">
+            <select class="form-select" formControlName="flujoPasoId">
+              <option value="" disabled selected>Seleccione el paso correspondiente</option>
+              <option *ngFor="let paso of pasos" [value]="paso.idFlujoPaso">{{ paso.nombre }}</option>
+            </select>
+          </app-form-field>
+
+          <app-form-field label="Usuario Asignado" [required]="true" [error]="tareaForm.get('usuarioId')?.touched && tareaForm.get('usuarioId')?.hasError('required') ? 'Seleccione un usuario' : undefined">
+            <select class="form-select" formControlName="usuarioId">
+              <option value="" disabled selected>Seleccione un usuario</option>
+              <option *ngFor="let user of usuarios" [value]="user.idUsuario">{{ user.nombre }} {{ user.apellido }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row-full">
+          <app-input
+            formControlName="comentario"
+            label="Comentario"
+            placeholder="Ej. Revisar contrato urgente"
+            [error]="tareaForm.get('comentario')?.touched && tareaForm.get('comentario')?.hasError('maxlength') ? 'Comentario muy largo' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row-full">
+          <div class="status-toggle-wrapper">
+            <span class="toggle-label">Estado de la Tarea</span>
+            <label class="checkbox-row">
+              <input type="checkbox" formControlName="estadoTarea" class="form-checkbox">
+              <span class="checkbox-text">Completada (Finalizada)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <app-button variant="outline" type="button" (clicked)="closeModal()" label="Cancelar"></app-button>
+          <app-button variant="primary" type="submit" [disabled]="tareaForm.invalid || submitLoading" [label]="submitLoading ? 'Guardando...' : 'Guardar'"></app-button>
+        </div>
+
+      </form>
+    </app-card>
+  </div>
+</div>

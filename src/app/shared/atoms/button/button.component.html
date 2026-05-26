@@ -1,0 +1,24 @@
+<button
+  [type]="type"
+  [disabled]="disabled || loading"
+  [class]="'btn btn-' + variant + ' btn-' + size"
+  [class.full-width]="fullWidth"
+  [class.loading]="loading"
+  (click)="onClick($event)">
+  
+  @if (loading) {
+    <span class="spinner"></span>
+  } @else {
+    @if (icon && iconPosition === 'left') {
+      <app-icon [name]="icon" [size]="size === 'sm' ? 16 : (size === 'lg' ? 22 : 18)" class="btn-icon-left"></app-icon>
+    }
+    
+    <span class="btn-label">{{ label }}</span>
+    
+    <ng-content></ng-content>
+
+    @if (icon && iconPosition === 'right') {
+      <app-icon [name]="icon" [size]="size === 'sm' ? 16 : (size === 'lg' ? 22 : 18)" class="btn-icon-right"></app-icon>
+    }
+  }
+</button>

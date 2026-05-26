@@ -1,0 +1,115 @@
+<div class="documentos-container fade-in">
+  <div class="page-header">
+    <div class="header-text">
+      <h2 class="title">Documentos</h2>
+      <p class="subtitle">Gestione el ciclo de vida de los documentos, versiones y asignaciones de flujos</p>
+    </div>
+    <app-button variant="primary" label="Nuevo Documento" icon="plus" (clicked)="openCreateModal()"></app-button>
+  </div>
+
+  <app-card [border]="true" shadow="sm" class="table-card">
+    <app-data-table
+      [columns]="columns"
+      [data]="documentos"
+      [loading]="loading"
+      emptyMessage="No hay documentos registrados."
+      (view)="onView($event)"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+    ></app-data-table>
+  </app-card>
+
+  <!-- Modal Overlay -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <app-card [border]="true" shadow="lg">
+          <div card-title class="modal-header">
+            <h3>{{ editingDocumento ? 'Editar Documento' : 'Nuevo Documento' }}</h3>
+            <button class="close-btn" (click)="closeModal()">&times;</button>
+          </div>
+
+          <form [formGroup]="documentoForm" (ngSubmit)="onSubmit()" class="doc-form">
+            @if (errorMessage) {
+              <div class="error-alert">
+                <app-icon name="warning" [size]="18"></app-icon>
+                <span>{{ errorMessage }}</span>
+              </div>
+            }
+
+            <app-input
+              formControlName="titulo"
+              label="Título del Documento"
+              placeholder="Ej. Contrato Laboral Temporal"
+              [required]="true"
+              [error]="documentoForm.get('titulo')?.touched && documentoForm.get('titulo')?.hasError('required') ? 'El título es obligatorio' : undefined"
+            ></app-input>
+
+            <app-input
+              formControlName="descripcion"
+              label="Descripción"
+              placeholder="Ej. Especificaciones de contratación temporal de personal técnico"
+              [required]="false"
+            ></app-input>
+
+            <div class="form-row">
+              <app-form-field
+                label="Organización"
+                [required]="true"
+                [error]="documentoForm.get('organizacionId')?.touched && documentoForm.get('organizacionId')?.hasError('required') ? 'Seleccione una organización' : undefined"
+              >
+                <select formControlName="organizacionId" class="form-select">
+                  <option value="" disabled selected>Seleccione la organización</option>
+                  @for (org of organizaciones; track org.idOrganizacion) {
+                    <option [value]="org.idOrganizacion">{{ org.nombre }}</option>
+                  }
+                </select>
+              </app-form-field>
+
+              <app-form-field
+                label="Tipo de Documento"
+                [required]="true"
+                [error]="documentoForm.get('tipoDocumentoId')?.touched && documentoForm.get('tipoDocumentoId')?.hasError('required') ? 'Seleccione un tipo' : undefined"
+              >
+                <select formControlName="tipoDocumentoId" class="form-select">
+                  <option value="" disabled selected>Seleccione tipo de documento</option>
+                  @for (type of tiposDocumento; track type.idTipoDocumento) {
+                    <option [value]="type.idTipoDocumento">{{ type.nombre }}</option>
+                  }
+                </select>
+              </app-form-field>
+            </div>
+
+            <app-form-field
+              label="Carpeta Destino"
+              [required]="true"
+              [error]="documentoForm.get('carpetaId')?.touched && documentoForm.get('carpetaId')?.hasError('required') ? 'Seleccione la carpeta destino' : undefined"
+            >
+              <select formControlName="carpetaId" class="form-select">
+                <option value="" disabled selected>Seleccione la carpeta destino</option>
+                @for (folder of carpetas; track folder.idCarpeta) {
+                  <option [value]="folder.idCarpeta">{{ folder.nombre }} ({{ folder.organizacionNombre }})</option>
+                }
+              </select>
+            </app-form-field>
+
+            <div class="status-toggle-wrapper">
+              <label class="toggle-label">Estado del Documento</label>
+              <div class="checkbox-row">
+                <input type="checkbox" id="doc-estado-chk" formControlName="estado" class="form-checkbox" />
+                <label for="doc-estado-chk" class="checkbox-text">
+                  {{ documentoForm.get('estado')?.value ? 'Activo / Aprobado' : 'Inactivo / Pendiente' }}
+                </label>
+              </div>
+            </div>
+
+            <div card-footer class="modal-footer">
+              <app-button variant="outline" label="Cancelar" (clicked)="closeModal()"></app-button>
+              <app-button type="submit" [label]="editingDocumento ? 'Guardar Cambios' : 'Crear'" [loading]="submitLoading" [disabled]="documentoForm.invalid"></app-button>
+            </div>
+          </form>
+        </app-card>
+      </div>
+    </div>
+  }
+</div>

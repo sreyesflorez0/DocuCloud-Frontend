@@ -1,0 +1,20 @@
+<div class="form-field" [class.has-error]="!!error">
+  @if (label) {
+    <label class="form-field-label">
+      {{ label }}
+      @if (required) {
+        <span class="required-indicator">*</span>
+      }
+    </label>
+  }
+  
+  <div class="form-field-content">
+    <ng-content></ng-content>
+  </div>
+
+  @if (error) {
+    <span class="error-message">{{ error }}</span>
+  } @else if (helperText) {
+    <span class="helper-text">{{ helperText }}</span>
+  }
+</div>

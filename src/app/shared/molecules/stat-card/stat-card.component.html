@@ -1,0 +1,25 @@
+<app-card [border]="true" shadow="sm" class="stat-card-wrapper">
+  <div class="stat-card-content">
+    <div class="stat-info">
+      <span class="stat-title">{{ title }}</span>
+      <span class="stat-value">{{ value }}</span>
+      
+      @if (trend || description) {
+        <div class="stat-meta">
+          @if (trend) {
+            <span class="stat-trend" [class.positive]="trendPositive" [class.negative]="!trendPositive">
+              {{ trendPositive ? '▲' : '▼' }} {{ trend }}
+            </span>
+          }
+          @if (description) {
+            <span class="stat-desc">{{ description }}</span>
+          }
+        </div>
+      }
+    </div>
+    
+    <div [class]="'stat-icon-wrapper variant-' + variant">
+      <app-icon [name]="icon" [size]="24" class="stat-icon"></app-icon>
+    </div>
+  </div>
+</app-card>

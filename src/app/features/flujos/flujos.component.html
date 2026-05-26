@@ -1,0 +1,70 @@
+<div class="flujos-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Flujos de Trabajo</h2>
+      <p class="subtitle">Gestiona los procesos y flujos de aprobación</p>
+    </div>
+    <app-button variant="primary" icon="workflow" (clicked)="openCreateModal()">Nuevo Flujo</app-button>
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="flujos"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <app-card class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingFlujo ? 'Editar Flujo' : 'Crear Nuevo Flujo' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <app-icon name="alert-circle" [size]="18"></app-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="flujoForm" (ngSubmit)="onSubmit()" class="flujo-form">
+        <div class="form-row">
+          <app-input
+            formControlName="nombre"
+            label="Nombre"
+            placeholder="Ej. Aprobación de Facturas"
+            [required]="true"
+            [error]="flujoForm.get('nombre')?.touched && flujoForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row">
+          <app-input
+            formControlName="descripcion"
+            label="Descripción"
+            placeholder="Breve descripción del flujo"
+            [error]="flujoForm.get('descripcion')?.touched && flujoForm.get('descripcion')?.hasError('required') ? 'La descripción es obligatoria' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row">
+          <app-form-field label="Organización" [required]="true" [error]="flujoForm.get('organizacionId')?.touched && flujoForm.get('organizacionId')?.hasError('required') ? 'Seleccione una organización' : undefined">
+            <select class="form-select" formControlName="organizacionId">
+              <option value="" disabled selected>Seleccione una organización</option>
+              <option *ngFor="let org of organizaciones" [value]="org.idOrganizacion">{{ org.nombre }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="modal-footer">
+          <app-button variant="outline" type="button" (clicked)="closeModal()" label="Cancelar"></app-button>
+          <app-button variant="primary" type="submit" [disabled]="flujoForm.invalid || submitLoading" [label]="submitLoading ? 'Guardando...' : 'Guardar'"></app-button>
+        </div>
+      </form>
+    </app-card>
+  </div>
+</div>

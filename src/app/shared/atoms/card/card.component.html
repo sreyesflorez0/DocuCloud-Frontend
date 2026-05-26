@@ -1,0 +1,18 @@
+<div 
+  [class]="'card shadow-' + shadow + ' ' + class" 
+  [class.is-hoverable]="hoverable" 
+  [class.has-border]="border">
+  
+  <div class="card-header" #header>
+    <ng-content select="[card-title]"></ng-content>
+    <ng-content select="[card-actions]"></ng-content>
+  </div>
+
+  <div class="card-body">
+    <ng-content></ng-content>
+  </div>
+
+  <div class="card-footer" #footer>
+    <ng-content select="[card-footer]"></ng-content>
+  </div>
+</div>

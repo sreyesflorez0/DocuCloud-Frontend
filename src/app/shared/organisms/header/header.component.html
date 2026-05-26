@@ -1,0 +1,32 @@
+<header class="header">
+  <div class="header-left">
+    <button class="toggle-btn" (click)="onToggle()" title="Alternar Sidebar">
+      <app-icon [name]="'settings'" [size]="20" class="toggle-icon"></app-icon>
+    </button>
+    <div class="header-title-container">
+      <h1 class="header-title">{{ pageTitle }}</h1>
+      <span class="org-badge" *ngIf="currentUser">
+        🏢 {{ currentUser.organizacionNombre || 'Organización DocuCloud' }}
+      </span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <app-search-bar (search)="onSearch($event)" placeholder="Buscar en documentos..."></app-search-bar>
+    
+    <div class="notification-bell" [title]="notificationsCount + ' notificaciones pendientes'">
+      <app-icon name="calendar" [size]="20"></app-icon>
+      <span class="notification-badge" *ngIf="notificationsCount > 0">{{ notificationsCount }}</span>
+    </div>
+
+    <div class="user-profile" *ngIf="currentUser">
+      <div class="profile-avatar">
+        {{ currentUser.nombre.charAt(0) }}{{ currentUser.apellido.charAt(0) }}
+      </div>
+      <div class="profile-details">
+        <span class="profile-name">{{ currentUser.nombre }}</span>
+        <button class="btn-logout-link" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+</header>

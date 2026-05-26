@@ -1,0 +1,127 @@
+<div class="usuarios-container fade-in">
+  <div class="page-header">
+    <div class="header-text">
+      <h2 class="title">Usuarios</h2>
+      <p class="subtitle">Administre las cuentas de usuario de la organización y sus roles de acceso</p>
+    </div>
+    <app-button variant="primary" label="Nuevo Usuario" icon="plus" (clicked)="openCreateModal()"></app-button>
+  </div>
+
+  <app-card [border]="true" shadow="sm" class="table-card">
+    <app-data-table
+      [columns]="columns"
+      [data]="usuarios"
+      [loading]="loading"
+      emptyMessage="No hay usuarios registrados."
+      (view)="onView($event)"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+    ></app-data-table>
+  </app-card>
+
+  <!-- Modal Overlay -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <app-card [border]="true" shadow="lg">
+          <div card-title class="modal-header">
+            <h3>{{ editingUsuario ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+            <button class="close-btn" (click)="closeModal()">&times;</button>
+          </div>
+
+          <form [formGroup]="usuarioForm" (ngSubmit)="onSubmit()" class="user-form">
+            @if (errorMessage) {
+              <div class="error-alert">
+                <app-icon name="warning" [size]="18"></app-icon>
+                <span>{{ errorMessage }}</span>
+              </div>
+            }
+
+            <div class="form-row">
+              <app-input
+                formControlName="nombre"
+                label="Nombre"
+                placeholder="Ej. Juan"
+                [required]="true"
+                [error]="usuarioForm.get('nombre')?.touched && usuarioForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined"
+              ></app-input>
+
+              <app-input
+                formControlName="apellido"
+                label="Apellido"
+                placeholder="Ej. Pérez"
+                [required]="true"
+                [error]="usuarioForm.get('apellido')?.touched && usuarioForm.get('apellido')?.hasError('required') ? 'El apellido es obligatorio' : undefined"
+              ></app-input>
+            </div>
+
+            <app-input
+              formControlName="correo"
+              label="Correo Electrónico"
+              placeholder="juan@empresa.com"
+              type="email"
+              [required]="true"
+              [error]="usuarioForm.get('correo')?.touched && usuarioForm.get('correo')?.hasError('required') ? 'El correo es obligatorio' : 
+                      (usuarioForm.get('correo')?.touched && usuarioForm.get('correo')?.hasError('email') ? 'Ingrese un correo válido' : undefined)"
+            ></app-input>
+
+            <!-- Password is only required when creating a new user -->
+            <app-input
+              *ngIf="!editingUsuario"
+              formControlName="contrasena"
+              label="Contraseña"
+              placeholder="Min. 6 caracteres"
+              type="password"
+              [required]="true"
+              [error]="usuarioForm.get('contrasena')?.touched && usuarioForm.get('contrasena')?.hasError('required') ? 'La contraseña es obligatoria' : 
+                      (usuarioForm.get('contrasena')?.touched && usuarioForm.get('contrasena')?.hasError('minlength') ? 'Min. 6 caracteres' : undefined)"
+            ></app-input>
+
+            <div class="form-row">
+              <app-form-field
+                label="Rol de Acceso"
+                [required]="true"
+                [error]="usuarioForm.get('rolId')?.touched && usuarioForm.get('rolId')?.hasError('required') ? 'Seleccione un rol' : undefined"
+              >
+                <select formControlName="rolId" class="form-select">
+                  <option value="" disabled selected>Seleccione un rol</option>
+                  @for (rol of roles; track rol.idRol) {
+                    <option [value]="rol.idRol">{{ rol.nombre }}</option>
+                  }
+                </select>
+              </app-form-field>
+
+              <app-form-field
+                label="Organización"
+                [required]="true"
+                [error]="usuarioForm.get('organizacionId')?.touched && usuarioForm.get('organizacionId')?.hasError('required') ? 'Seleccione una organización' : undefined"
+              >
+                <select formControlName="organizacionId" class="form-select">
+                  <option value="" disabled selected>Seleccione la organización</option>
+                  @for (org of organizaciones; track org.idOrganizacion) {
+                    <option [value]="org.idOrganizacion">{{ org.nombre }}</option>
+                  }
+                </select>
+              </app-form-field>
+            </div>
+
+            <div class="status-toggle-wrapper">
+              <label class="toggle-label">Estado del Usuario</label>
+              <div class="checkbox-row">
+                <input type="checkbox" id="user-estado-chk" formControlName="estado" class="form-checkbox" />
+                <label for="user-estado-chk" class="checkbox-text">
+                  {{ usuarioForm.get('estado')?.value ? 'Activo' : 'Inactivo' }}
+                </label>
+              </div>
+            </div>
+
+            <div card-footer class="modal-footer">
+              <app-button variant="outline" label="Cancelar" (clicked)="closeModal()"></app-button>
+              <app-button type="submit" [label]="editingUsuario ? 'Guardar Cambios' : 'Crear'" [loading]="submitLoading" [disabled]="usuarioForm.invalid"></app-button>
+            </div>
+          </form>
+        </app-card>
+      </div>
+    </div>
+  }
+</div>

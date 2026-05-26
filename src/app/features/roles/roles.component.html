@@ -1,0 +1,61 @@
+<div class="roles-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Roles</h2>
+      <p class="subtitle">Gestiona los roles de acceso del sistema</p>
+    </div>
+    <app-button variant="primary" icon="user" (clicked)="openCreateModal()">Nuevo Rol</app-button>
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="roles"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <app-card class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingRol ? 'Editar Rol' : 'Crear Nuevo Rol' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <app-icon name="alert-circle" [size]="18"></app-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="rolForm" (ngSubmit)="onSubmit()" class="role-form">
+        <div class="form-row">
+          <app-input
+            formControlName="nombre"
+            label="Nombre"
+            placeholder="Ej. Administrador"
+            [required]="true"
+            [error]="rolForm.get('nombre')?.touched && rolForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row">
+          <app-input
+            formControlName="descripcion"
+            label="Descripción"
+            placeholder="Describe los permisos del rol"
+            [error]="rolForm.get('descripcion')?.touched && rolForm.get('descripcion')?.hasError('required') ? 'La descripción es obligatoria' : undefined">
+          </app-input>
+        </div>
+
+        <div class="modal-footer">
+          <app-button variant="outline" type="button" (clicked)="closeModal()" label="Cancelar"></app-button>
+          <app-button variant="primary" type="submit" [disabled]="rolForm.invalid || submitLoading" [label]="submitLoading ? 'Guardando...' : 'Guardar'"></app-button>
+        </div>
+      </form>
+    </app-card>
+  </div>
+</div>

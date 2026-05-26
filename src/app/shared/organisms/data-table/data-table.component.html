@@ -1,0 +1,77 @@
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr>
+        @for (col of columns; track col.key) {
+          <th>{{ col.title }}</th>
+        }
+        @if (showActions) {
+          <th class="actions-header">{{ actionsTitle }}</th>
+        }
+      </tr>
+    </thead>
+    
+    <tbody>
+      @if (loading) {
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+          <tr class="skeleton-row">
+            @for (col of columns; track col.key) {
+              <td><div class="skeleton-cell"></div></td>
+            }
+            @if (showActions) {
+              <td><div class="skeleton-cell"></div></td>
+            }
+          </tr>
+        }
+      } @else if (data.length === 0) {
+        <tr>
+          <td [attr.colspan]="columns.length + (showActions ? 1 : 0)" class="empty-state-cell">
+            <div class="empty-state">
+              <app-icon name="document" [size]="48" class="empty-icon"></app-icon>
+              <p class="empty-message">{{ emptyMessage }}</p>
+            </div>
+          </td>
+        </tr>
+      } @else {
+        @for (row of data; track row.id || row.idUsuario || row.idDocumento || $index) {
+          <tr class="fade-in">
+            @for (col of columns; track col.key) {
+              <td>
+                <!-- Badge Custom Types -->
+                @if (col.type === 'badge') {
+                  <app-badge [variant]="col.badgeVariants ? (col.badgeVariants[getNestedValue(row, col.key)] || 'primary') : 'primary'" [label]="getNestedValue(row, col.key)"></app-badge>
+                }
+                
+                <!-- Boolean Types (Active/Inactive) -->
+                @else if (col.type === 'boolean') {
+                  <app-badge 
+                    [variant]="getNestedValue(row, col.key) ? 'success' : 'danger'" 
+                    [label]="getNestedValue(row, col.key) ? 'Activo' : 'Inactivo'">
+                  </app-badge>
+                }
+
+                <!-- Date Formatting -->
+                @else if (col.type === 'date') {
+                  {{ getNestedValue(row, col.key) | date:'dd/MM/yyyy HH:mm' }}
+                }
+
+                <!-- Text Custom Types -->
+                @else {
+                  {{ getNestedValue(row, col.key) }}
+                }
+              </td>
+            }
+            
+            @if (showActions) {
+              <td class="actions-cell">
+                <app-button variant="text" size="sm" icon="eye" (clicked)="onView(row)" title="Ver detalle"></app-button>
+                <app-button variant="text" size="sm" icon="edit" (clicked)="onEdit(row)" title="Editar"></app-button>
+                <app-button variant="text" size="sm" icon="trash" (clicked)="onDelete(row)" title="Eliminar" class="delete-btn"></app-button>
+              </td>
+            }
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

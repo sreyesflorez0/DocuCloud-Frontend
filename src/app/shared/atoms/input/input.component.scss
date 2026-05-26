@@ -1,0 +1,115 @@
+.input-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.input-label {
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.required-indicator {
+  color: var(--color-error);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  transition: all var(--transition-fast);
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-text-muted);
+  }
+
+  &:focus:not(:disabled) {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  &.has-icon-left {
+    padding-left: 2.5rem;
+  }
+
+  &.has-icon-right {
+    padding-right: 2.5rem;
+  }
+}
+
+.input-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  transition: color var(--transition-fast);
+
+  &.icon-left {
+    left: 0.875rem;
+  }
+
+  &.icon-right {
+    right: 0.875rem;
+  }
+}
+
+.form-input:focus ~ .input-icon {
+  color: var(--color-primary);
+}
+
+/* Error States */
+.has-error {
+  .form-input {
+    border-color: var(--color-error);
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 220, 0.12);
+    }
+  }
+
+  .input-label {
+    color: var(--color-error);
+  }
+
+  .input-icon {
+    color: var(--color-error);
+  }
+}
+
+.error-message {
+  font-size: 0.75rem;
+  color: var(--color-error);
+  margin-top: 1px;
+}
+
+/* Disabled States */
+.is-disabled {
+  opacity: 0.6;
+  .form-input {
+    background-color: var(--color-surface-alt);
+    cursor: not-allowed;
+  }
+}

@@ -1,0 +1,65 @@
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all var(--transition-base);
+  width: 100%;
+
+  &.has-border {
+    border: 1px solid var(--color-border-light);
+  }
+
+  &.shadow-sm { box-shadow: var(--shadow-sm); }
+  &.shadow-md { box-shadow: var(--shadow-md); }
+  &.shadow-lg { box-shadow: var(--shadow-lg); }
+
+  &.is-hoverable {
+    cursor: pointer;
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--color-border);
+    }
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border-bottom: 1px solid transparent;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.card-body {
+  padding: var(--space-lg);
+  flex-grow: 1;
+}
+
+.card-footer {
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border-top: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* If header and footer are present, color them slightly */
+.card-header:not(:empty) {
+  border-bottom-color: var(--color-border-light);
+}
+
+.card-footer:not(:empty) {
+  border-top-color: var(--color-border-light);
+}

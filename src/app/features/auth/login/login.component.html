@@ -1,0 +1,54 @@
+<app-card [border]="true" shadow="lg" class="login-card">
+  <div class="login-header">
+    <h2 class="login-title">Iniciar Sesión</h2>
+    <p class="login-desc">Ingrese su correo institucional para acceder a su espacio de trabajo</p>
+  </div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+    @if (errorMessage) {
+      <div class="alert alert-danger fade-in">
+        <app-icon name="warning" [size]="18" class="alert-icon"></app-icon>
+        <span class="alert-text">{{ errorMessage }}</span>
+      </div>
+    }
+
+    <app-input
+      type="email"
+      formControlName="correo"
+      label="Correo Electrónico"
+      placeholder="correo@empresa.com"
+      icon="user"
+      [required]="true"
+      [error]="loginForm.get('correo')?.touched && loginForm.get('correo')?.hasError('required') ? 'El correo es obligatorio' : 
+              (loginForm.get('correo')?.touched && loginForm.get('correo')?.hasError('email') ? 'Ingrese un correo válido' : undefined)"
+    ></app-input>
+
+    <app-input
+      type="password"
+      formControlName="contrasena"
+      label="Contraseña"
+      placeholder="Ingrese su contraseña"
+      icon="lock"
+      [required]="true"
+      [error]="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.hasError('required') ? 'La contraseña es obligatoria' : 
+              (loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.hasError('minlength') ? 'Mínimo 6 caracteres' : undefined)"
+    ></app-input>
+
+    <div class="form-help-links">
+      <span class="info-tip">
+        ℹ️ Pruebe con un correo registrado en su base de datos.
+      </span>
+    </div>
+
+    <app-button
+      type="submit"
+      label="Ingresar"
+      variant="primary"
+      size="lg"
+      [loading]="loading"
+      [disabled]="loginForm.invalid"
+      [fullWidth]="true"
+      icon="check"
+    ></app-button>
+  </form>
+</app-card>

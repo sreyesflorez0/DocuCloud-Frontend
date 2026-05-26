@@ -1,0 +1,29 @@
+<div class="auditorias-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Auditoría y Trazabilidad</h2>
+      <p class="subtitle">Historial de acciones y eventos realizados en el sistema</p>
+    </div>
+    <app-button
+      variant="outline"
+      icon="history"
+      (click)="loadData()">
+      Actualizar
+    </app-button>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-alert">
+    <app-icon name="alert-circle" [size]="18"></app-icon>
+    {{ errorMessage }}
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="auditorias"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+</div>

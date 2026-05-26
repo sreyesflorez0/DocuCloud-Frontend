@@ -1,0 +1,81 @@
+<div class="documento-flujos-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Documentos en Flujo</h2>
+      <p class="subtitle">Gestiona qué documentos se encuentran activos en un flujo de aprobación</p>
+    </div>
+    <app-button variant="primary" icon="document" (clicked)="openCreateModal()">Iniciar Flujo</app-button>
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="docFlujos"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <app-card class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingDocFlujo ? 'Editar Documento en Flujo' : 'Iniciar Documento en Flujo' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <app-icon name="alert-circle" [size]="18"></app-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="docFlujoForm" (ngSubmit)="onSubmit()" class="form-body">
+        
+        <div class="form-row-full" *ngIf="!editingDocFlujo">
+          <app-form-field label="Documento" [required]="true" [error]="docFlujoForm.get('documentoId')?.touched && docFlujoForm.get('documentoId')?.hasError('required') ? 'Seleccione un documento' : undefined">
+            <select class="form-select" formControlName="documentoId">
+              <option value="" disabled selected>Seleccione un documento</option>
+              <option *ngFor="let doc of documentos" [value]="doc.idDocumento">{{ doc.titulo }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row-full" *ngIf="!editingDocFlujo">
+          <app-form-field label="Flujo de Trabajo" [required]="true" [error]="docFlujoForm.get('flujoId')?.touched && docFlujoForm.get('flujoId')?.hasError('required') ? 'Seleccione un flujo' : undefined">
+            <select class="form-select" formControlName="flujoId">
+              <option value="" disabled selected>Seleccione un flujo</option>
+              <option *ngFor="let flujo of flujos" [value]="flujo.idFlujo">{{ flujo.nombre }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row-full">
+          <app-form-field label="Paso Actual" [required]="true" [error]="docFlujoForm.get('flujoPasoId')?.touched && docFlujoForm.get('flujoPasoId')?.hasError('required') ? 'Seleccione un paso' : undefined">
+            <select class="form-select" formControlName="flujoPasoId">
+              <option value="" disabled selected>Seleccione un paso</option>
+              <option *ngFor="let paso of pasos" [value]="paso.idFlujoPaso">{{ paso.nombre }} ({{ paso.flujoNombre }})</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row-full">
+          <div class="status-toggle-wrapper">
+            <span class="toggle-label">Estado del Flujo</span>
+            <label class="checkbox-row">
+              <input type="checkbox" formControlName="estado" class="form-checkbox">
+              <span class="checkbox-text">Activo (No completado)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <app-button variant="outline" type="button" (clicked)="closeModal()" label="Cancelar"></app-button>
+          <app-button variant="primary" type="submit" [disabled]="docFlujoForm.invalid || submitLoading" [label]="submitLoading ? 'Guardando...' : 'Guardar'"></app-button>
+        </div>
+
+      </form>
+    </app-card>
+  </div>
+</div>

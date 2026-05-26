@@ -1,0 +1,101 @@
+<div class="version-documentos-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Versiones de Documento</h2>
+      <p class="subtitle">Historial de cambios y versiones de los documentos en el sistema</p>
+    </div>
+    <app-button variant="primary" icon="document" (clicked)="openCreateModal()">Subir Versión</app-button>
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="versiones"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <app-card class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingVersion ? 'Editar Versión' : 'Subir Nueva Versión' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <app-icon name="alert-circle" [size]="18"></app-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="versionForm" (ngSubmit)="onSubmit()" class="form-body">
+        
+        <div class="form-row-full" *ngIf="!editingVersion">
+          <app-form-field label="Documento" [required]="true" [error]="versionForm.get('documentoId')?.touched && versionForm.get('documentoId')?.hasError('required') ? 'Seleccione un documento' : undefined">
+            <select class="form-select" formControlName="documentoId">
+              <option value="" disabled selected>Seleccione el documento base</option>
+              <option *ngFor="let doc of documentos" [value]="doc.idDocumento">{{ doc.titulo }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row">
+          <app-input
+            type="number"
+            formControlName="numeroVersion"
+            label="Número de Versión"
+            placeholder="Ej. 1"
+            [required]="true"
+            [error]="versionForm.get('numeroVersion')?.touched && versionForm.get('numeroVersion')?.hasError('required') ? 'El número de versión es obligatorio' : undefined">
+          </app-input>
+
+          <app-input
+            formControlName="nombreArchivo"
+            label="Nombre Archivo"
+            placeholder="Ej. documento_v1.pdf"
+            [required]="true"
+            [error]="versionForm.get('nombreArchivo')?.touched && versionForm.get('nombreArchivo')?.hasError('required') ? 'El nombre de archivo es obligatorio' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row-full">
+          <app-input
+            formControlName="rutaArchivo"
+            label="Ruta / URL del Archivo"
+            placeholder="/ruta/al/archivo.pdf"
+            [required]="true"
+            [error]="versionForm.get('rutaArchivo')?.touched && versionForm.get('rutaArchivo')?.hasError('required') ? 'La ruta es obligatoria' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row-full">
+          <app-input
+            formControlName="comentarioCambio"
+            label="Comentarios de la Versión"
+            placeholder="Ej. Correcciones menores"
+            [error]="versionForm.get('comentarioCambio')?.touched && versionForm.get('comentarioCambio')?.hasError('maxlength') ? 'Comentario muy largo' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row-full">
+          <div class="status-toggle-wrapper">
+            <span class="toggle-label">Estado de la Versión</span>
+            <label class="checkbox-row">
+              <input type="checkbox" formControlName="esActual" class="form-checkbox">
+              <span class="checkbox-text">Marcar como la versión actual vigente</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <app-button variant="outline" type="button" (clicked)="closeModal()" label="Cancelar"></app-button>
+          <app-button variant="primary" type="submit" [disabled]="versionForm.invalid || submitLoading" [label]="submitLoading ? 'Guardando...' : 'Guardar'"></app-button>
+        </div>
+
+      </form>
+    </app-card>
+  </div>
+</div>

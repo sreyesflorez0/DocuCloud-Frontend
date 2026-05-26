@@ -1,0 +1,42 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <span class="logo-cloud">☁</span>
+    </div>
+    <span class="brand-name">DocuCloud</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      @for (item of menuItems; track item.label) {
+        <li class="nav-item">
+          <a 
+            [routerLink]="item.route" 
+            routerLinkActive="active" 
+            class="nav-link"
+            [title]="item.label">
+            <app-icon [name]="item.icon" [size]="20" class="nav-icon"></app-icon>
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="sidebar-user" *ngIf="currentUser">
+    <div class="user-avatar">
+      {{ currentUser.nombre.charAt(0) }}{{ currentUser.apellido.charAt(0) }}
+    </div>
+    <div class="user-info">
+      <span class="user-name">{{ currentUser.nombre }} {{ currentUser.apellido }}</span>
+      <span class="user-role">{{ currentUser.rolNombre || 'Usuario' }}</span>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" (click)="logout()" title="Cerrar sesión">
+      <app-icon name="logout" [size]="20" class="nav-icon"></app-icon>
+      <span class="nav-label">Cerrar sesión</span>
+    </button>
+  </div>
+</aside>

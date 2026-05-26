@@ -1,0 +1,95 @@
+<div class="organizaciones-container fade-in">
+  <div class="page-header">
+    <div class="header-text">
+      <h2 class="title">Organizaciones</h2>
+      <p class="subtitle">Administre las organizaciones afiliadas y sus detalles de contacto</p>
+    </div>
+    <app-button variant="primary" label="Nueva Organización" icon="plus" (clicked)="openCreateModal()"></app-button>
+  </div>
+
+  <app-card [border]="true" shadow="sm" class="table-card">
+    <app-data-table
+      [columns]="columns"
+      [data]="organizaciones"
+      [loading]="loading"
+      emptyMessage="No hay organizaciones registradas."
+      (view)="onView($event)"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+    ></app-data-table>
+  </app-card>
+
+  <!-- Modal Overlay -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <app-card [border]="true" shadow="lg">
+          <div card-title class="modal-header">
+            <h3>{{ editingOrg ? 'Editar Organización' : 'Nueva Organización' }}</h3>
+            <button class="close-btn" (click)="closeModal()">&times;</button>
+          </div>
+
+          <form [formGroup]="orgForm" (ngSubmit)="onSubmit()" class="org-form">
+            @if (errorMessage) {
+              <div class="error-alert">
+                <app-icon name="warning" [size]="18"></app-icon>
+                <span>{{ errorMessage }}</span>
+              </div>
+            }
+
+            <app-input
+              formControlName="nombre"
+              label="Nombre de la Organización"
+              placeholder="Ej. Empresa ABC"
+              [required]="true"
+              [error]="orgForm.get('nombre')?.touched && orgForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined"
+            ></app-input>
+
+            <app-input
+              formControlName="direccion"
+              label="Dirección"
+              placeholder="Ej. Calle 10 #20-30"
+              [required]="true"
+              [error]="orgForm.get('direccion')?.touched && orgForm.get('direccion')?.hasError('required') ? 'La dirección es obligatoria' : undefined"
+            ></app-input>
+
+            <div class="form-row">
+              <app-input
+                formControlName="telefono"
+                label="Teléfono"
+                placeholder="Ej. 3001234567"
+                [required]="true"
+                [error]="orgForm.get('telefono')?.touched && orgForm.get('telefono')?.hasError('required') ? 'El teléfono es obligatorio' : undefined"
+              ></app-input>
+
+              <app-input
+                formControlName="correo"
+                label="Correo de Contacto"
+                placeholder="Ej. contacto@empresa.com"
+                type="email"
+                [required]="true"
+                [error]="orgForm.get('correo')?.touched && orgForm.get('correo')?.hasError('required') ? 'El correo es obligatorio' : 
+                        (orgForm.get('correo')?.touched && orgForm.get('correo')?.hasError('email') ? 'Ingrese un correo válido' : undefined)"
+              ></app-input>
+            </div>
+
+            <div class="status-toggle-wrapper">
+              <label class="toggle-label">Estado de la Organización</label>
+              <div class="checkbox-row">
+                <input type="checkbox" id="estado-chk" formControlName="estado" class="form-checkbox" />
+                <label for="estado-chk" class="checkbox-text">
+                  {{ orgForm.get('estado')?.value ? 'Activo' : 'Inactivo' }}
+                </label>
+              </div>
+            </div>
+
+            <div card-footer class="modal-footer">
+              <app-button variant="outline" label="Cancelar" (clicked)="closeModal()"></app-button>
+              <app-button type="submit" [label]="editingOrg ? 'Guardar Cambios' : 'Crear'" [loading]="submitLoading" [disabled]="orgForm.invalid"></app-button>
+            </div>
+          </form>
+        </app-card>
+      </div>
+    </div>
+  }
+</div>

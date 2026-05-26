@@ -1,0 +1,133 @@
+<div class="dashboard-container slide-up">
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="banner-text">
+      <h2 class="banner-title">¡Bienvenido de nuevo, {{ currentUser?.nombre || 'Usuario' }}!</h2>
+      <p class="banner-desc">Aquí tienes el resumen del estado documental de tu organización para hoy.</p>
+    </div>
+    <div class="banner-actions">
+      <app-button variant="accent" label="Nuevo Documento" icon="plus" (clicked)="navigate('/documentos')"></app-button>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <app-stat-card 
+      title="Total Documentos" 
+      [value]="totalDocuments" 
+      icon="document" 
+      variant="primary" 
+      trend="12.5%" 
+      [trendPositive]="true"
+      description="este mes">
+    </app-stat-card>
+    
+    <app-stat-card 
+      title="Carpetas" 
+      [value]="totalFolders" 
+      icon="folder" 
+      variant="secondary" 
+      trend="8.1%" 
+      [trendPositive]="true"
+      description="este mes">
+    </app-stat-card>
+    
+    <app-stat-card 
+      title="Flujos en Proceso" 
+      [value]="totalWorkflows" 
+      icon="workflow" 
+      variant="accent" 
+      trend="2 en espera" 
+      [trendPositive]="true"
+      description="acciones hoy">
+    </app-stat-card>
+    
+    <app-stat-card 
+      title="Usuarios Totales" 
+      [value]="totalUsers" 
+      icon="user" 
+      variant="warning" 
+      trend="0%" 
+      [trendPositive]="true"
+      description="sin cambios">
+    </app-stat-card>
+  </div>
+
+  <!-- Main Grid Content -->
+  <div class="main-dashboard-grid">
+    <!-- Left Section: Recent Documents -->
+    <div class="recent-docs-section">
+      <app-card [border]="true" shadow="sm">
+        <div card-title class="section-card-title">
+          <h3 class="section-title">Documentos Recientes</h3>
+          <p class="section-subtitle">Últimos archivos cargados o actualizados en la plataforma</p>
+        </div>
+        <div card-actions>
+          <app-button variant="outline" size="sm" label="Ver todos" (clicked)="navigate('/documentos')"></app-button>
+        </div>
+        
+        <app-data-table
+          [columns]="tableColumns"
+          [data]="recentDocuments"
+          [loading]="loadingTable"
+          (view)="onViewDocument($event)"
+          (edit)="onEditDocument($event)"
+          (delete)="onDeleteDocument($event)"
+        ></app-data-table>
+      </app-card>
+    </div>
+
+    <!-- Right Section: Activities & Quick Links -->
+    <div class="activity-section">
+      <!-- Activities Card -->
+      <app-card [border]="true" shadow="sm" class="activity-card">
+        <div card-title class="section-card-title">
+          <h3 class="section-title">Actividad Reciente</h3>
+          <p class="section-subtitle">Eventos de auditoría de los usuarios de hoy</p>
+        </div>
+
+        <div class="activity-list">
+          @for (act of recentActivities; track act.id) {
+            <div class="activity-item">
+              <div class="activity-avatar">
+                {{ act.user.charAt(0) }}
+              </div>
+              <div class="activity-details">
+                <span class="activity-message">
+                  <strong>{{ act.user }}</strong> {{ act.action }} <em>{{ act.doc }}</em>
+                </span>
+                <span class="activity-time">🕰 {{ act.time }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </app-card>
+
+      <!-- Quick Actions Grid -->
+      <app-card [border]="true" shadow="sm" class="quick-actions-card">
+        <div card-title class="section-card-title">
+          <h3 class="section-title">Accesos Rápidos</h3>
+        </div>
+
+        <div class="quick-grid">
+          <button class="quick-btn" (click)="navigate('/carpetas')">
+            <app-icon name="folder" [size]="20" class="quick-icon text-secondary"></app-icon>
+            <span>Crear Carpeta</span>
+          </button>
+          <button class="quick-btn" (click)="navigate('/flujos')">
+            <app-icon name="workflow" [size]="20" class="quick-icon text-accent"></app-icon>
+            <span>Configurar Flujo</span>
+          </button>
+          <button class="quick-btn" (click)="navigate('/tarea-flujos')">
+            <app-icon name="check" [size]="20" class="quick-icon text-primary"></app-icon>
+            <span>Mis Tareas</span>
+          </button>
+          <button class="quick-btn" (click)="navigate('/auditorias')">
+            <app-icon name="history" [size]="20" class="quick-icon text-warning"></app-icon>
+            <span>Ver Auditoría</span>
+          </button>
+        </div>
+      </app-card>
+    </div>
+  </div>
+</div>

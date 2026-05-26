@@ -1,0 +1,113 @@
+<div class="tipos-documento-container fade-in">
+  <div class="page-header">
+    <div class="header-text">
+      <h2 class="title">Tipos de Documento</h2>
+      <p class="subtitle">Defina y gestione las categorías de documentos, requerimientos de aprobación y flujos asociados</p>
+    </div>
+    <app-button variant="primary" label="Nuevo Tipo de Doc." icon="plus" (clicked)="openCreateModal()"></app-button>
+  </div>
+
+  <app-card [border]="true" shadow="sm" class="table-card">
+    <app-data-table
+      [columns]="columns"
+      [data]="tiposDocumento"
+      [loading]="loading"
+      emptyMessage="No hay tipos de documento registrados."
+      (view)="onView($event)"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+    ></app-data-table>
+  </app-card>
+
+  <!-- Modal Overlay -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <app-card [border]="true" shadow="lg">
+          <div card-title class="modal-header">
+            <h3>{{ editingTipo ? 'Editar Tipo de Documento' : 'Nuevo Tipo de Documento' }}</h3>
+            <button class="close-btn" (click)="closeModal()">&times;</button>
+          </div>
+
+          <form [formGroup]="tipoForm" (ngSubmit)="onSubmit()" class="tipo-form">
+            @if (errorMessage) {
+              <div class="error-alert">
+                <app-icon name="warning" [size]="18"></app-icon>
+                <span>{{ errorMessage }}</span>
+              </div>
+            }
+
+            <app-input
+              formControlName="nombre"
+              label="Nombre del Tipo"
+              placeholder="Ej. Contrato, Factura, Acta"
+              [required]="true"
+              [error]="tipoForm.get('nombre')?.touched && tipoForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined"
+            ></app-input>
+
+            <app-input
+              formControlName="descripcion"
+              label="Descripción"
+              placeholder="Ej. Documentos de carácter legal o administrativo"
+              [required]="false"
+            ></app-input>
+
+            <div class="form-row">
+              <app-form-field
+                label="Organización"
+                [required]="true"
+                [error]="tipoForm.get('organizacionId')?.touched && tipoForm.get('organizacionId')?.hasError('required') ? 'Seleccione una organización' : undefined"
+              >
+                <select formControlName="organizacionId" class="form-select">
+                  <option value="" disabled selected>Seleccione la organización</option>
+                  @for (org of organizaciones; track org.idOrganizacion) {
+                    <option [value]="org.idOrganizacion">{{ org.nombre }}</option>
+                  }
+                </select>
+              </app-form-field>
+
+              <app-form-field
+                label="Flujo de Trabajo (Opcional)"
+                [required]="false"
+              >
+                <select formControlName="flujoId" class="form-select">
+                  <option value="" selected>Sin flujo de trabajo asociado</option>
+                  @for (flow of flujos; track flow.idFlujo) {
+                    <option [value]="flow.idFlujo">{{ flow.nombre }} ({{ flow.organizacionNombre }})</option>
+                  }
+                </select>
+              </app-form-field>
+            </div>
+
+            <div class="toggles-container">
+              <div class="status-toggle-wrapper">
+                <label class="toggle-label">Estado</label>
+                <div class="checkbox-row">
+                  <input type="checkbox" id="tipo-activo-chk" formControlName="activo" class="form-checkbox" />
+                  <label for="tipo-activo-chk" class="checkbox-text">
+                    {{ tipoForm.get('activo')?.value ? 'Activo' : 'Inactivo' }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="status-toggle-wrapper">
+                <label class="toggle-label">Proceso de Aprobación</label>
+                <div class="checkbox-row">
+                  <input type="checkbox" id="tipo-aprobacion-chk" formControlName="requiereAprobacion" class="form-checkbox" />
+                  <label for="tipo-aprobacion-chk" class="checkbox-text">
+                    {{ tipoForm.get('requiereAprobacion')?.value ? 'Requiere Aprobación' : 'No Requiere Aprobación' }}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div card-footer class="modal-footer">
+              <app-button variant="outline" label="Cancelar" (clicked)="closeModal()"></app-button>
+              <app-button type="submit" [label]="editingTipo ? 'Guardar Cambios' : 'Crear'" [loading]="submitLoading" [disabled]="tipoForm.invalid"></app-button>
+            </div>
+          </form>
+        </app-card>
+      </div>
+    </div>
+  }
+</div>

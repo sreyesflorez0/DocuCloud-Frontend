@@ -1,0 +1,77 @@
+<div class="carpetas-container fade-in">
+  <div class="page-header">
+    <div class="header-text">
+      <h2 class="title">Carpetas</h2>
+      <p class="subtitle">Organice sus documentos en carpetas jerárquicas y defina sus permisos</p>
+    </div>
+    <app-button variant="primary" label="Nueva Carpeta" icon="plus" (clicked)="openCreateModal()"></app-button>
+  </div>
+
+  <app-card [border]="true" shadow="sm" class="table-card">
+    <app-data-table
+      [columns]="columns"
+      [data]="carpetas"
+      [loading]="loading"
+      emptyMessage="No hay carpetas registradas en la organización."
+      (view)="onView($event)"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+    ></app-data-table>
+  </app-card>
+
+  <!-- Modal Overlay -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <app-card [border]="true" shadow="lg">
+          <div card-title class="modal-header">
+            <h3>{{ editingCarpeta ? 'Editar Carpeta' : 'Nueva Carpeta' }}</h3>
+            <button class="close-btn" (click)="closeModal()">&times;</button>
+          </div>
+
+          <form [formGroup]="carpetaForm" (ngSubmit)="onSubmit()" class="carpeta-form">
+            @if (errorMessage) {
+              <div class="error-alert">
+                <app-icon name="warning" [size]="18"></app-icon>
+                <span>{{ errorMessage }}</span>
+              </div>
+            }
+
+            <app-input
+              formControlName="nombre"
+              label="Nombre de la Carpeta"
+              placeholder="Ej. Contratos Jurídicos"
+              [required]="true"
+              [error]="carpetaForm.get('nombre')?.touched && carpetaForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined"
+            ></app-input>
+
+            <app-input
+              formControlName="descripcion"
+              label="Descripción de la Carpeta"
+              placeholder="Ej. Carpeta para almacenar acuerdos mutuos de prestación de servicios"
+              [required]="false"
+            ></app-input>
+
+            <app-form-field
+              label="Organización Dueña"
+              [required]="true"
+              [error]="carpetaForm.get('organizacionId')?.touched && carpetaForm.get('organizacionId')?.hasError('required') ? 'Seleccione la organización dueña' : undefined"
+            >
+              <select formControlName="organizacionId" class="form-select">
+                <option value="" disabled selected>Seleccione la organización</option>
+                @for (org of organizaciones; track org.idOrganizacion) {
+                  <option [value]="org.idOrganizacion">{{ org.nombre }}</option>
+                }
+              </select>
+            </app-form-field>
+
+            <div card-footer class="modal-footer">
+              <app-button variant="outline" label="Cancelar" (clicked)="closeModal()"></app-button>
+              <app-button type="submit" [label]="editingCarpeta ? 'Guardar Cambios' : 'Crear'" [loading]="submitLoading" [disabled]="carpetaForm.invalid"></app-button>
+            </div>
+          </form>
+        </app-card>
+      </div>
+    </div>
+  }
+</div>

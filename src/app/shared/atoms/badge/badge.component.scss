@@ -1,0 +1,90 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  &.pill {
+    border-radius: var(--radius-full);
+  }
+}
+
+/* Variant Styles */
+.badge-primary {
+  background-color: var(--color-primary-50);
+  color: var(--color-primary);
+  border-color: var(--color-primary-100);
+
+  &.outline {
+    background-color: transparent;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+.badge-secondary {
+  background-color: var(--color-secondary-50);
+  color: var(--color-secondary-700);
+  border-color: var(--color-secondary-100);
+
+  &.outline {
+    background-color: transparent;
+    border-color: var(--color-secondary-700);
+    color: var(--color-secondary-700);
+  }
+}
+
+.badge-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: rgba(16, 185, 129, 0.15);
+
+  &.outline {
+    background-color: transparent;
+    border-color: var(--color-success);
+    color: var(--color-success);
+  }
+}
+
+.badge-warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: rgba(245, 158, 11, 0.15);
+
+  &.outline {
+    background-color: transparent;
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+  }
+}
+
+.badge-danger {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+  border-color: rgba(220, 38, 38, 0.15);
+
+  &.outline {
+    background-color: transparent;
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
+}
+
+.badge-info {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
+  border-color: var(--color-primary-100);
+
+  &.outline {
+    background-color: transparent;
+    border-color: var(--color-info);
+    color: var(--color-info);
+  }
+}

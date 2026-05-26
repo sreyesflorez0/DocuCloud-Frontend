@@ -1,0 +1,97 @@
+<div class="flujo-pasos-container fade-in">
+  <div class="page-header">
+    <div>
+      <h2 class="title">Pasos de Flujo</h2>
+      <p class="subtitle">Gestiona las etapas requeridas para cada flujo de trabajo</p>
+    </div>
+    <app-button variant="primary" icon="workflow" (clicked)="openCreateModal()">Nuevo Paso</app-button>
+  </div>
+
+  <app-card>
+    <app-data-table
+      [data]="flujoPasos"
+      [columns]="columns"
+      [loading]="loading"
+      [showActions]="true"
+      (edit)="openEditModal($event)"
+      (delete)="onDelete($event)"
+      (view)="onView($event)">
+    </app-data-table>
+  </app-card>
+
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <app-card class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingPaso ? 'Editar Paso' : 'Crear Nuevo Paso' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        <app-icon name="alert-circle" [size]="18"></app-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="pasoForm" (ngSubmit)="onSubmit()" class="form-body">
+        <div class="form-row-full">
+          <app-input
+            formControlName="nombre"
+            label="Nombre del Paso"
+            placeholder="Ej. Revisión Gerencial"
+            [required]="true"
+            [error]="pasoForm.get('nombre')?.touched && pasoForm.get('nombre')?.hasError('required') ? 'El nombre es obligatorio' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row">
+          <app-form-field label="Flujo" [required]="true" [error]="pasoForm.get('flujoId')?.touched && pasoForm.get('flujoId')?.hasError('required') ? 'Seleccione un flujo' : undefined">
+            <select class="form-select" formControlName="flujoId">
+              <option value="" disabled selected>Seleccione un flujo</option>
+              <option *ngFor="let flujo of flujos" [value]="flujo.idFlujo">{{ flujo.nombre }}</option>
+            </select>
+          </app-form-field>
+
+          <app-form-field label="Rol Responsable" [required]="true" [error]="pasoForm.get('rolId')?.touched && pasoForm.get('rolId')?.hasError('required') ? 'Seleccione un rol' : undefined">
+            <select class="form-select" formControlName="rolId">
+              <option value="" disabled selected>Seleccione un rol</option>
+              <option *ngFor="let rol of roles" [value]="rol.idRol">{{ rol.nombre }}</option>
+            </select>
+          </app-form-field>
+        </div>
+
+        <div class="form-row">
+          <app-input
+            type="number"
+            formControlName="orden"
+            label="Orden (Número)"
+            placeholder="Ej. 1"
+            [required]="true"
+            [error]="pasoForm.get('orden')?.touched && pasoForm.get('orden')?.hasError('required') ? 'El orden es obligatorio' : undefined">
+          </app-input>
+
+          <app-input
+            formControlName="estadoResultante"
+            label="Estado Resultante"
+            placeholder="Ej. Aprobado"
+            [required]="true"
+            [error]="pasoForm.get('estadoResultante')?.touched && pasoForm.get('estadoResultante')?.hasError('required') ? 'El estado es obligatorio' : undefined">
+          </app-input>
+        </div>
+
+        <div class="form-row-full">
+          <div class="status-toggle-wrapper">
+            <span class="toggle-label">¿Es Obligatorio?</span>
+            <label class="checkbox-row">
+              <input type="checkbox" formControlName="obligatorio" class="form-checkbox">
+              <span class="checkbox-text">Sí, este paso es obligatorio</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <app-button variant="outline" type="button" (clicked)="closeModal()" label="Cancelar"></app-button>
+          <app-button variant="primary" type="submit" [disabled]="pasoForm.invalid || submitLoading" [label]="submitLoading ? 'Guardando...' : 'Guardar'"></app-button>
+        </div>
+      </form>
+    </app-card>
+  </div>
+</div>
